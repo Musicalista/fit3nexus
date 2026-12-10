@@ -1,0 +1,8 @@
+package org.fit3.nexus;
+import java.io.*;
+public class AutoInstallTests {
+ static int count;
+ static Fit3Protocol.Connector links(byte[]... responses){return new Fit3Protocol.Connector(){int i;public Fit3Protocol.Link open()throws IOException{if(i>=responses.length)throw new IOException("unexpected open");byte[] r=responses[i++];return new Fit3Protocol.Link(){public InputStream input(){return new ByteArrayInputStream(r);}public OutputStream output(){return new ByteArrayOutputStream();}public void close(){}};}};}
+ static void ok(boolean b){if(!b)throw new AssertionError();count++;}
+ public static void main(String[] args)throws Exception{F3x app=F3x.parse(CoreTests.sample());byte[] missing=Fit3Protocol.ascii("AT^FI"),empty=CoreTests.readResponse(new byte[0],false),same=CoreTests.readResponse(app.bytes(),false),occupied=CoreTests.readResponse(new byte[]{1},false);ok(Fit3Protocol.findFree(links(missing),app,s->{},0)==0);ok(Fit3Protocol.findFree(links(occupied,empty),app,s->{},0)==1);try{Fit3Protocol.findFree(links(same),app,s->{},0);throw new AssertionError();}catch(IOException e){ok(e.getMessage().equals("App already installed"));}try{Fit3Protocol.findFree(links(Fit3Protocol.ascii("ERROR"),missing),app,s->{},0);throw new AssertionError();}catch(IOException e){ok(e.getMessage().contains("Unknown header"));}byte[][] full=new byte[16][];java.util.Arrays.fill(full,occupied);try{Fit3Protocol.findFree(links(full),app,s->{},0);throw new AssertionError();}catch(IOException e){ok(e.getMessage().contains("No free slot"));}ok(SimpleStatus.describe("Looking for a free slot: 2 of 16").endsWith("2 of 16"));System.out.println("PASS: "+count+" automatic slot checks");}
+}

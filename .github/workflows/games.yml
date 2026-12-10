@@ -1,0 +1,29 @@
+name: Build experimental native games
+on:
+  workflow_dispatch:
+    inputs:
+      toolkit_commit:
+        description: 'Reviewed full 40-character commit SHA of yksen/fit3-toolkit'
+        required: true
+        type: string
+jobs:
+  games:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate commit
+        env:
+          REV: ${{ inputs.toolkit_commit }}
+        run: '[[ "$REV" =~ ^[a-fA-F0-9]{40}$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          repository: yksen/fit3-toolkit
+          ref: ${{ inputs.toolkit_commit }}
+          path: upstream
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi python3-numpy python3-pil
+      - run: bash tests/run.sh
+      - run: bash tools/build-games.sh upstream
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experimental-AZA3-games
+          path: dist/games/

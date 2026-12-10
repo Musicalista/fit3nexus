@@ -1,0 +1,15 @@
+PASS: 18 core checks (JVM, synthetic fixtures only)
+SAP: 12 checks passed
+Session/notification: 43 checks passed
+Bridge/outbound/media: 124 checks passed
+MediaPolicy: 80 passed
+ReconnectTests: 13 passed
+Diagnostic report: 5 checks passed
+Games: 10 assertions passed
+Keyboard: 68 checks passed
+Native keyboard: all assertions passed
+PASS: 3 install checks (wire, rejected ACK, occupied slot)
+FaceTests: 5 checks OK
+FaceFormatTests: 15 checks OK (synthetic)
+FaceResourcesTests: 5 checks OK
+FaceEditTests: 9 checks OK

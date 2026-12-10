@@ -1,0 +1,7 @@
+package org.fit3.nexus;
+import java.util.*;import java.io.*;
+public class SapTests{
+ static int n;static void ok(boolean b){if(!b)throw new AssertionError("case "+n);n++;}static byte[] hex(String s){byte[] a=new byte[s.length()/2];for(int i=0;i<a.length;i++)a[i]=(byte)Integer.parseInt(s.substring(i*2,i*2+2),16);return a;}
+ interface Op{void run()throws Exception;}static void bad(Op o)throws Exception{try{o.run();throw new AssertionError("expected reject");}catch(IOException e){n++;}}
+ public static void main(String[] args)throws Exception{byte[] v=hex("000dc5c10040010101040200000005000e60ea");ok(Arrays.equals(v,SapFrame.watchInfo(500)));ok(SapFrame.decode(v,500).service==1);ok(Arrays.equals(SapFrame.decode(v,500).payload,hex("01040200000005000e")));byte[] b=SapFrame.battery(128);ok(SapFrame.decode(b,128).service==11);ok(Arrays.equals(SapFrame.decode(b,128).payload,new byte[]{2}));byte[] damaged=v.clone();damaged[9]^=1;bad(()->SapFrame.decode(damaged,500));byte[] prefix=v.clone();prefix[2]^=1;bad(()->SapFrame.decode(prefix,500));bad(()->SapFrame.decode(Arrays.copyOf(v,v.length-1),500));bad(()->SapFrame.encode(1,new byte[121],128));bad(()->SapFrame.encode(0,new byte[0],128));byte[] c=new byte[105];c[0]=104;c[1]=20;c[44]=1;c[45]=(byte)244;ok(SapFrame.capabilityReply(c)[1]==21&&c[1]==20);bad(()->SapFrame.capabilityReply(new byte[104]));System.out.println("SAP: "+n+" checks passed");}
+}

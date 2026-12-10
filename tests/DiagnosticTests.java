@@ -1,0 +1,2 @@
+package org.fit3.nexus;
+public class DiagnosticTests {public static void main(String[] args){String r=DiagnosticReport.make("Reported firmware: R390XXU0AZA3\nBattery: 72% | charging state: 1\nprivate message AA:BB:CC:DD:EE:FF",35);if(!r.contains("R390XXU0AZA3")||!r.contains("72%")||r.contains("private")||r.contains("AA:BB"))throw new AssertionError(r);if(!DiagnosticReport.summary("Battery: 999%").contains("not confirmed"))throw new AssertionError();System.out.println("Diagnostic report: 5 checks passed");}}

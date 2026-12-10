@@ -1,0 +1,3 @@
+package org.fit3.nexus;
+import java.io.*;import java.nio.file.*;import java.util.*;
+public class FaceTests {public static void main(String[] args)throws Exception{File dir=Files.createTempDirectory("faces").toFile();byte[] b={1,2,3};File f=FaceLibrary.save(dir,b);if(!f.equals(FaceLibrary.save(dir,b)))throw new AssertionError();if(!Arrays.equals(b,Files.readAllBytes(f.toPath())))throw new AssertionError();for(byte[] bad:new byte[][]{new byte[0],new byte[FaceLibrary.MAX+1]}){try{FaceLibrary.read(new ByteArrayInputStream(bad));throw new AssertionError();}catch(IOException expected){}}if(!FaceLibrary.hash(b).matches("[0-9a-f]{64}"))throw new AssertionError();f.delete();dir.delete();System.out.println("FaceTests: 5 checks OK");}}

@@ -1,0 +1,40 @@
+name: Build unified Nexus APK with games
+on:
+  workflow_dispatch:
+    inputs:
+      toolkit_commit:
+        description: 'Reviewed full commit SHA of yksen/fit3-toolkit'
+        required: true
+        type: string
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate commit
+        env:
+          REV: ${{ inputs.toolkit_commit }}
+        run: '[[ "$REV" =~ ^[a-fA-F0-9]{40}$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          repository: yksen/fit3-toolkit
+          ref: ${{ inputs.toolkit_commit }}
+          path: upstream
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi python3-numpy python3-pil
+      - run: bash tests/run.sh
+      - run: bash tools/build-games.sh upstream
+      - run: mkdir -p app/src/main/assets/games && cp dist/games/*.f3x app/src/main/assets/games/
+      - run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fit3Nexus-unified-debug
+          path: app/build/outputs/apk/debug/*.apk

@@ -1,0 +1,15 @@
+# build outputs
+build/
+build-nogradle/
+dist/
+*.apk
+*.idsig
+*.dex
+# signing keys
+*.keystore
+*.jks
+*.p12
+# watch binaries are built from nuttx-fit3, not stored here
+app/src/main/assets/apps/*.f3x
+app/src/main/assets/nuttx/*.nxf3
+app/src/main/assets/games/
