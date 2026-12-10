@@ -1,4 +1,4 @@
 plugins { id 'com.android.application' }
 android { namespace 'org.fit3.nexus'; compileSdk 35
- defaultConfig { applicationId 'org.fit3.nexus'; minSdk 26; targetSdk 35; versionCode 23; versionName '0.23' }
+ defaultConfig { applicationId 'org.fit3.nexus'; minSdk 26; targetSdk 35; versionCode 24; versionName '0.24' }
 }

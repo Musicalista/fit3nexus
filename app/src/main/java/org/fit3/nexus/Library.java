@@ -15,7 +15,8 @@ final class Library {
     interface Connector { WatchLink open() throws IOException; }
     static final int SLOTS = 8;
     static final String LIST = "/user/hub/musica.txt";
-    static final Pattern SAFE = Pattern.compile("/user/hub/(s[0-7]\\.f3s|musica\\.txt)");
+    static final String HEADSET = "/user/hub/headset.txt";
+    static final Pattern SAFE = Pattern.compile("/user/hub/(s[0-7]\\.f3s|musica\\.txt|headset\\.txt)");
     static final byte[] GONE = "F3S-GONE".getBytes(StandardCharsets.US_ASCII);
 
     static final class Track { int slot, kind, secs; String title, artist; long bytes; }
@@ -26,7 +27,7 @@ final class Library {
     static String slotPath(int s) { return "/user/hub/s" + s + ".f3s"; }
 
     private static void guard(String path, byte[] data) throws IOException {
-        if (!SAFE.matcher(path).matches()) throw new IOException("refused: this app only writes " + LIST + " and /user/hub/s0..s7.f3s");
+        if (!SAFE.matcher(path).matches()) throw new IOException("refused: this app only writes " + LIST + ", " + HEADSET + " and /user/hub/s0..s7.f3s");
         if (path.endsWith(".f3s") && !(startsWith(data, "F3S1") || java.util.Arrays.equals(data, GONE))) throw new IOException("refused: not an F3S1 sound");
     }
     static boolean startsWith(byte[] d, String m) { if (d.length < m.length()) return false; for (int i = 0; i < m.length(); i++) if (d[i] != m.charAt(i)) return false; return true; }
@@ -42,6 +43,16 @@ final class Library {
         try { pause(500); return j.run(l); } finally { l.close(); }
     }
     static void pause(long ms) { try { Thread.sleep(ms); } catch (InterruptedException ignored) { } }
+
+    /** the headphones the watch Player connects to: "AA:BB:CC:DD:EE:FF|name" (ASCII) */
+    void setHeadset(String addr, String name) throws IOException {
+        if (!addr.matches("([0-9A-F]{2}:){5}[0-9A-F]{2}")) throw new IOException("not a Bluetooth address: " + addr);
+        StringBuilder b = new StringBuilder(addr).append('|');
+        for (char c : (name == null ? "" : name).toCharArray()) if (c >= 32 && c < 127 && c != '|' && b.length() < 44) b.append(c);
+        byte[] d = b.toString().getBytes(StandardCharsets.US_ASCII);
+        guard(HEADSET, d);
+        session(l -> { l.writeFile(HEADSET, d, null); return null; });
+    }
 
     List<Track> list() throws IOException { return parse(session(l -> l.readFile(LIST, 64 * 1024, null))); }
 

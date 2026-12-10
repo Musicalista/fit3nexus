@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24
+- Music > "Choose headphones for the watch Player" writes `/user/hub/headset.txt`.
+- Player (`player.f3x`) is among the included apps: it plays the stored tracks in Bluetooth headphones on the Samsung software.
+
 ## 0.23
 - Everything in English: interface, messages, comments and docs.
 - New NuttX interface (step 5) with simpler touch: a tap is decided by where the finger went down and lifted.

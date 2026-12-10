@@ -9,7 +9,7 @@ Gradle needed. It talks to the watch over the Samsung software's own Bluetooth c
 |---|---|
 | Apps / Games | install `.f3x` apps into a free Application Hub slot, with read-back check; back up the installed apps |
 | Watch faces | keep a local face library, check OPPO v4 files, install a face on the watch (`AT^WF_ADD`, `AT^WF_SET`) |
-| Music | send songs or podcasts to the watch (F3S1, played by the NuttX interface); control the phone player from the watch |
+| Music | choose the headphones and send songs or podcasts to the watch (F3S1, played by the Player app or the NuttX interface); control the phone player from the watch |
 | Health | install Active (live heart rate, workouts, steps, a sweeping clock) |
 | NuttX | install the NuttX app and send the NuttX interface (runs from RAM only) |
 | Replies / Keyboard | quick replies and a keyboard preview |
@@ -34,6 +34,7 @@ The watch binaries in `app/src/main/assets` are not stored in this repository. B
 |---|---|
 | `assets/apps/active.f3x` | `tools/f3x/active.c` built with fit3-toolkit's `build_f3x.py` |
 | `assets/apps/nxboot.f3x` | `tools/f3x/nxboot.c` (+ `tools/chainload/fit3_chainload.c`) |
+| `assets/apps/player.f3x` | `tools/f3x/player.c` (+ `sbcenc.h`) |
 | `assets/nuttx/step5.nxf3` | `sh tools/build_nuttx.sh <nuttx> <nuttx-apps> ui` -> `build/nuttx-ui.nxf3` |
 
 A signing key is not included: create your own `debug.keystore` (password `android`) with `keytool`.

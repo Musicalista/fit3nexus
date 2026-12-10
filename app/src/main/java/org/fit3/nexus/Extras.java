@@ -132,8 +132,65 @@ final class Extras {
                     done++;
                 } catch (IOException | RuntimeException ex) { a.status("Not sent: " + title + ": " + ex.getMessage()); return; }
             }
-            a.status(done + (done == 1 ? " track is" : " tracks are") + " on the watch. On the watch: start NuttX, then Music.");
+            a.status(done + (done == 1 ? " track is" : " tracks are") + " on the watch. On the watch: open Player (or Music in the NuttX interface).");
         });
+    }
+
+    /* ---------- headphones for the watch Player ---------- */
+
+    void pickHeadset() {
+        android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+        if (ad == null) { a.status("This phone has no Bluetooth."); return; }
+        List<String> names = new ArrayList<>(), addrs = new ArrayList<>();
+        try {
+            for (android.bluetooth.BluetoothDevice d : ad.getBondedDevices()) {
+                android.bluetooth.BluetoothClass k = d.getBluetoothClass();
+                if (k != null && k.getMajorDeviceClass() != android.bluetooth.BluetoothClass.Device.Major.AUDIO_VIDEO) continue;
+                names.add((d.getName() == null ? "?" : d.getName()) + "\n" + d.getAddress()); addrs.add(d.getAddress());
+            }
+        } catch (SecurityException ex) { a.status("Allow Bluetooth in Settings first."); return; }
+        names.add("Look for headphones in pairing mode"); addrs.add("");
+        new AlertDialog.Builder(a).setTitle("Which headphones?").setItems(names.toArray(new String[0]), (dlg, i) -> {
+            if (addrs.get(i).isEmpty()) scanHeadset(ad);
+            else { String n = names.get(i); saveHeadset(addrs.get(i), n.substring(0, n.indexOf('\n'))); }
+        }).show();
+    }
+
+    void scanHeadset(android.bluetooth.BluetoothAdapter ad) {
+        List<String> found = new ArrayList<>(), addrs = new ArrayList<>();
+        android.widget.ArrayAdapter<String> aa = new android.widget.ArrayAdapter<>(a, android.R.layout.simple_list_item_1, found);
+        AlertDialog dlg = new AlertDialog.Builder(a).setTitle("Searching… put the headphones in pairing mode")
+            .setAdapter(aa, (d, i) -> { String n = found.get(i); saveHeadset(addrs.get(i), n.substring(0, n.indexOf('\n'))); })
+            .setNegativeButton("Close", null).create();
+        android.content.BroadcastReceiver rc = new Found(found, addrs, aa);
+        a.registerReceiver(rc, new android.content.IntentFilter(android.bluetooth.BluetoothDevice.ACTION_FOUND));
+        dlg.setOnDismissListener(d -> { try { ad.cancelDiscovery(); } catch (SecurityException ignored) { } try { a.unregisterReceiver(rc); } catch (Exception ignored) { } });
+        try { ad.startDiscovery(); } catch (SecurityException ex) { a.status("Allow Bluetooth in Settings first."); }
+        dlg.show();
+    }
+
+    /* static class: d8 rejects the constructor javac emits for inner classes */
+    static final class Found extends android.content.BroadcastReceiver {
+        final List<String> found, addrs; final android.widget.ArrayAdapter<String> aa;
+        Found(List<String> f, List<String> ad, android.widget.ArrayAdapter<String> x) { found = f; addrs = ad; aa = x; }
+        @Override public void onReceive(android.content.Context c, android.content.Intent it) {
+            android.bluetooth.BluetoothDevice d = it.getParcelableExtra(android.bluetooth.BluetoothDevice.EXTRA_DEVICE);
+            if (d == null || addrs.contains(d.getAddress())) return;
+            android.bluetooth.BluetoothClass k = d.getBluetoothClass();
+            if (k != null && k.getMajorDeviceClass() != android.bluetooth.BluetoothClass.Device.Major.AUDIO_VIDEO) return;
+            String n; try { n = d.getName(); } catch (SecurityException ex) { n = null; }
+            addrs.add(d.getAddress()); found.add((n == null ? "(no name)" : n) + "\n" + d.getAddress()); aa.notifyDataSetChanged();
+        }
+    }
+
+    void saveHeadset(String hs, String name) {
+        chooseWatch(addr -> work(() -> {
+            try {
+                a.status("Telling the watch about " + name + "…");
+                new Library(() -> open(addr)).setHeadset(hs.toUpperCase(Locale.ROOT), name);
+                a.status("Headphones saved: " + name + ". On the watch, open Player (put the headphones in pairing mode the first time).");
+            } catch (IOException ex) { a.status("Not saved: " + ex.getMessage()); }
+        }));
     }
 
     void listTracks() {
